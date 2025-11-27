@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dubai Job Seeker Pyramid - One Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1a3a 100%);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            padding: 20px 10px;
+        }
+        
+        .page {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 900;
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 11px;
+            color: #b0d4ff;
+        }
+        
+        /* PYRAMID CONTAINER */
+        .pyramid-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        /* PYRAMID LEVELS */
+        .pyramid-level {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+        
+        .pyramid-item {
+            background: linear-gradient(135deg, rgba(0, 150, 200, 0.2), rgba(0, 100, 150, 0.1));
+            border: 2px solid #00d4ff;
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 9px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .pyramid-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .pyramid-item:hover::before {
+            left: 100%;
+        }
+        
+        .pyramid-item:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            border-color: #00ffff;
+            background: linear-gradient(135deg, rgba(0, 150, 200, 0.3), rgba(0, 100, 150, 0.2));
+        }
+        
+        .item-icon {
+            font-size: 16px;
+            margin-bottom: 3px;
+        }
+        
+        .item-title {
+            font-weight: 800;
+            color: #00ffff;
+            line-height: 1.2;
+        }
+        
+        /* LEVEL WIDTHS - Creates pyramid effect */
+        .level-1 { width: 12%; }
+        .level-2 { width: 25%; }
+        .level-3 { width: 40%; }
+        .level-4 { width: 60%; }
+        .level-5 { width: 95%; }
+        
+        /* LEVEL COLORS */
+        .color-1 { border-color: #ff6b35; }
+        .color-2 { border-color: #ffd60a; }
+        .color-3 { border-color: #4ecdc4; }
+        .color-4 { border-color: #00d4ff; }
+        .color-5 { border-color: #a8e6cf; }
+        
+        .color-1:hover { box-shadow: 0 0 20px rgba(255, 107, 53, 0.6); }
+        .color-2:hover { box-shadow: 0 0 20px rgba(255, 214, 10, 0.6); }
+        .color-3:hover { box-shadow: 0 0 20px rgba(78, 205, 196, 0.6); }
+        .color-4:hover { box-shadow: 0 0 20px rgba(0, 212, 255, 0.6); }
+        .color-5:hover { box-shadow: 0 0 20px rgba(168, 230, 207, 0.6); }
+        
+        /* BOTTOM SECTION */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .resource-card {
+            background: linear-gradient(135deg, rgba(0, 150, 200, 0.15), rgba(0, 100, 150, 0.05));
+            border: 1px solid #00d4ff;
+            border-radius: 6px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 8px;
+        }
+        
+        .resource-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+        }
+        
+        .resource-icon {
+            font-size: 18px;
+            margin-bottom: 3px;
+        }
+        
+        .resource-title {
+            font-weight: 700;
+            color: #00ffff;
+            line-height: 1.2;
+        }
+        
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #0a1428 0%, #1a2847 100%);
+            margin: 10% auto;
+            padding: 25px;
+            border: 2px solid #00d4ff;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 70vh;
+            overflow-y: auto;
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.3);
+        }
+        
+        .close-btn {
+            color: #00d4ff;
+            float: right;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close-btn:hover {
+            color: #00ffff;
+        }
+        
+        .modal h2 {
+            color: #00ffff;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .modal ul {
+            list-style: none;
+            font-size: 10px;
+            color: #b0d4ff;
+            line-height: 1.6;
+        }
+        
+        .modal li {
+            padding: 3px 0 3px 12px;
+            position: relative;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+        
+        .modal li:before {
+            content: "▸";
+            color: #00d4ff;
+            position: absolute;
+            left: 0;
+        }
+        
+        .footer {
+            text-align: center;
+            font-size: 8px;
+            color: #666;
+            border-top: 1px solid rgba(0, 212, 255, 0.1);
+            padding-top: 10px;
+        }
+        
+        @media print {
+            body { padding: 0; }
+            .page { border: none; background: white; color: black; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="header">
+            <h1>🚀 DUBAI JOB SEEKER PYRAMID</h1>
+            <p>One Page Career Guide | Click Any Card for Details</p>
+        </div>
+        
+        <!-- PYRAMID STRUCTURE -->
+        <div class="pyramid-container">
+            
+            <!-- LEVEL 1 -->
+            <div class="pyramid-level level-1">
+                <div class="pyramid-item color-1" onclick="openModal('foundation')">
+                    <div class="item-icon">🎯</div>
+                    <div class="item-title">FOUNDATION</div>
+                </div>
+            </div>
+            
+            <!-- LEVEL 2 -->
+            <div class="pyramid-level level-2">
+                <div class="pyramid-item color-2" onclick="openModal('resume')">
+                    <div class="item-icon">📄</div>
+                    <div class="item-title">Resume</div>
+                </div>
+                <div class="pyramid-item color-2" onclick="openModal('linkedin')">
+                    <div class="item-icon">💼</div>
+                    <div class="item-title">LinkedIn</div>
+                </div>
+            </div>
+            
+            <!-- LEVEL 3 -->
+            <div class="pyramid-level level-3">
+                <div class="pyramid-item color-3" onclick="openModal('portals')">
+                    <div class="item-icon">🌐</div>
+                    <div class="item-title">Job Portals</div>
+                </div>
+                <div class="pyramid-item color-3" onclick="openModal('recruiters')">
+                    <div class="item-icon">📞</div>
+                    <div class="item-title">Recruiters</div>
+                </div>
+                <div class="pyramid-item color-3" onclick="openModal('referral')">
+                    <div class="item-icon">⭐</div>
+                    <div class="item-title">Referrals</div>
+                </div>
+            </div>
+            
+            <!-- LEVEL 4 -->
+            <div class="pyramid-level level-4">
+                <div class="pyramid-item color-4" onclick="openModal('interview')">
+                    <div class="item-icon">🎬</div>
+                    <div class="item-title">Interview</div>
+                </div>
+                <div class="pyramid-item color-4" onclick="openModal('research')">
+                    <div class="item-icon">🔍</div>
+                    <div class="item-title">Research</div>
+                </div>
+                <div class="pyramid-item color-4" onclick="openModal('network')">
+                    <div class="item-icon">🤝</div>
+                    <div class="item-title">Network</div>
+                </div>
+                <div class="pyramid-item color-4" onclick="openModal('salary')">
+                    <div class="item-icon">💰</div>
+                    <div class="item-title">Salary</div>
+                </div>
+            </div>
+            
+            <!-- LEVEL 5 -->
+            <div class="pyramid-level level-5">
+                <div class="pyramid-item color-5" onclick="openModal('banking')">
+                    <div class="item-icon">🏦</div>
+                    <div class="item-title">Finance</div>
+                </div>
+                <div class="pyramid-item color-5" onclick="openModal('tech')">
+                    <div class="item-icon">💻</div>
+                    <div class="item-title">Tech</div>
+                </div>
+                <div class="pyramid-item color-5" onclick="openModal('healthcare')">
+                    <div class="item-icon">🏥</div>
+                    <div class="item-title">Healthcare</div>
+                </div>
+                <div class="pyramid-item color-5" onclick="openModal('realestate')">
+                    <div class="item-icon">🏢</div>
+                    <div class="item-title">Real Estate</div>
+                </div>
+                <div class="pyramid-item color-5" onclick="openModal('oil')">
+                    <div class="item-icon">⚡</div>
+                    <div class="item-title">Oil & Gas</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- KEY RESOURCES -->
+        <div style="margin-top: 15px;">
+            <div style="text-align: center; font-size: 11px; font-weight: 700; color: #00d4ff; margin-bottom: 8px;">⚡ KEY RESOURCES</div>
+            <div class="bottom-grid">
+                <div class="resource-card" onclick="openModal('visa')">
+                    <div class="resource-icon">📋</div>
+                    <div class="resource-title">Visa Guide</div>
+                </div>
+                <div class="resource-card" onclick="openModal('salarydata')">
+                    <div class="resource-icon">💸</div>
+                    <div class="resource-title">Salary Data</div>
+                </div>
+                <div class="resource-card" onclick="openModal('labor')">
+                    <div class="resource-icon">⚖️</div>
+                    <div class="resource-title">Labor Laws</div>
+                </div>
+                <div class="resource-card" onclick="openModal('trends')">
+                    <div class="resource-icon">📊</div>
+                    <div class="resource-title">Trends 2025</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            Code Global Career Intelligence | Dubai Job Market Guidance
+        </div>
+    </div>
+    
+    <!-- MODAL -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <ul id="modalBody"></ul>
+        </div>
+    </div>
+    
+    <script>
+        const data = {
+            foundation: { title: 'Build Your Foundation', items: ['Master resume writing', 'Optimize LinkedIn profile', 'Learn interview techniques', 'Understand visa process', 'Know labor laws', 'Research salary ranges', 'Understand company culture', 'Prepare negotiation strategy'] },
+            resume: { title: 'Resume Optimization', items: ['Keep to 2 pages max', 'Mirror job keywords', 'Quantify achievements', 'Add salary range in AED', 'Include international experience', 'Professional formatting', 'Mobile-friendly design', 'Add LinkedIn URL'] },
+            linkedin: { title: 'LinkedIn Mastery', items: ['Professional headshot photo', 'Compelling headline with role', 'Rich experience descriptions (STAR)', '15+ relevant skills', '5+ recommendations', 'Regular engagement with posts', 'Set "Open to Work"', 'Location: Dubai/UAE'] },
+            interview: { title: 'Interview Excellence', items: ['Master STAR Method', 'First 30 sec: handshake, smile, eye contact', 'Formal business attire always', 'Arrive 15 mins early', 'Research company deeply', 'Practice answers aloud', 'Control body language', 'Ask thoughtful questions', 'Follow up within 24 hrs'] },
+            research: { title: 'Company Research', items: ['Visit website & history', 'Understand UAE operations', 'Check recent news (6 months)', 'Review financial performance', 'Read Glassdoor reviews', 'Check LinkedIn company page', 'Know main competitors', 'Understand industry trends', 'Confirm visa sponsorship'] },
+            network: { title: 'Strategic Networking', items: ['80% jobs via referrals', 'Connect on LinkedIn strategically', 'Attend Chamber events', 'Join industry associations', 'Leverage alumni networks', 'Have coffee meetings', 'Engage on social media', 'Build long-term relationships'] },
+            salary: { title: 'Salary Negotiation', items: ['Research market rates first', 'Know UAE salary structure', 'Don\'t discuss salary first', 'Provide range, not fixed', 'Negotiate benefits too', 'Consider visa costs', 'Get everything in writing', '10-15% above offer is normal'] },
+            portals: { title: 'Job Portals', items: ['Bayt.com - #1 in Middle East', 'LinkedIn Jobs - international roles', 'Naukri Gulf - Indian professionals', 'GulfTalent - Gulf specialists', 'Dubizzle - classifieds', 'Monster Middle East', 'Indeed Middle East', 'Company career pages', 'Set alerts on all platforms'] },
+            recruiters: { title: 'Recruitment Agencies', items: ['Top: Robert Walters, Michael Page, Hudson', 'Specialist agencies in your field', 'Build multiple relationships', 'Share accurate CV', 'Use for interview coaching', 'They negotiate salary', 'Access market intelligence', 'No cost to you', 'Follow up monthly'] },
+            referral: { title: 'Employee Referrals', items: ['3-4x higher success rate', 'Ask friends at target companies', 'LinkedIn alumni at companies', 'Professional association members', 'Referral bonus: AED 2K-5K', 'Ask for warm intro', 'Reference during application', 'Keep referrer updated'] },
+            banking: { title: 'Banking & Finance - AED 6K-25K+', items: ['20+ banks in UAE', 'In-demand: Analysts, Compliance, Risk Officers', 'Major: Emirates NBD, FAB, ADIB', 'Growth: Islamic banking, fintech', 'Visa sponsorship available', 'Certifications valued: CFA, ACCA', 'Fast career progression', 'Competitive benefits'] },
+            tech: { title: 'Technology & IT - AED 5K-30K+', items: ['15-20% annual growth', 'Skills: Cloud, AI/ML, Data Science, Cybersecurity', 'Hubs: Dubai Silicon Oasis, JLT', 'Employers: Etisalat, Microsoft, Google, Amazon', '5K+ startups actively hiring', 'Visa sponsorship common', 'Remote/WFH options', 'Strong training culture', 'Highest growth potential'] },
+            healthcare: { title: 'Healthcare - AED 4K-20K+', items: ['Growing demand & infrastructure', 'Roles: Nurses, Doctors, Pharmacists', 'Major employers expanding', 'World-class hospitals', 'Visa sponsorship available', 'Licenses/certs often required', 'High demand for specialists', 'Very stable employment', 'Clear progression paths'] },
+            realestate: { title: 'Real Estate - AED 5.5K-28K+', items: ['Economic backbone of Dubai', 'Roles: Property Managers, Sales, Project Managers', 'Major: Emaar, Damac, Azizi, Meraas', 'Post-COVID recovery strong', 'Visa sponsorship available', 'Commission: 50-100% base salary', 'Fast track for performers', 'International exposure'] },
+            oil: { title: 'Oil & Gas - AED 7K-35K+', items: ['Highest paying sector', 'Roles: Engineers, Geologists, Project Managers', 'Major: ADNOC, Al Dhafra, ENOC', 'Specialization required', 'Visa sponsorship always available', 'Offshore rotational work', 'HSE certifications critical', 'Very secure employment'] },
+            visa: { title: 'UAE Visa Sponsorship', items: ['Employer sponsorship standard', 'Cost: AED 700-1K (employer covers)', 'Processing: 2-4 weeks', 'Required: Passport, certs, medical, police clearance', 'Medical exam usually free', 'Labour Card needed separately', 'Family sponsorship after 6-12 months', 'Validity: 2-3 years', 'Always confirm in writing'] },
+            salarydata: { title: 'Salary Benchmarks 2025', items: ['Entry (0-2yrs): AED 2.5K-5K', 'Junior (2-5yrs): AED 5K-10K', 'Mid (5-10yrs): AED 10K-20K', 'Senior (10+yrs): AED 20K-50K+', 'Finance: AED 6K-25K', 'Tech: AED 5K-30K', 'Healthcare: AED 4K-20K', 'Oil & Gas: AED 7K-35K+', 'Includes base + allowances'] },
+            labor: { title: 'UAE Labor Laws', items: ['30 days annual leave', '10-13 public holidays', 'Employer health insurance required', 'End of Service Gratuity', 'Max 48 hours/week', 'Overtime: 125% wage', 'Either party can terminate', 'Probation: usually 6 months', 'Wage Protection Law enforced'] },
+            trends: { title: 'Job Market Trends 2025', items: ['Hot sectors: Tech, Finance, Healthcare, Energy', 'In-demand: Data Scientists, Engineers, Analysts', 'Visa sponsorship readily available', 'Salary growth: 5-10% annually', 'Remote/hybrid becoming standard', 'Expats: 80%+ of private sector', 'Experience premium for 10+ years', 'Specialization commands premiums', 'Digital transformation driving demand'] }
+        };
+        
+        function openModal(type) {
+            const modal = document.getElementById('modal');
+            const info = data[type];
+            if (info) {
+                document.getElementById('modalTitle').innerText = info.title;
+                const body = document.getElementById('modalBody');
+                body.innerHTML = '';
+                info.items.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    body.appendChild(li);
+                });
+                modal.style.display = 'block';
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+        
+        window.onclick = function(e) {
+            const modal = document.getElementById('modal');
+            if (e.target === modal) modal.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
